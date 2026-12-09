@@ -177,6 +177,32 @@ class Linear:
 
   def __call__(self, x:Tensor) -> Tensor: return x.linear(self.weight.transpose(), self.bias)
 
+class KhatriRao:
+  """
+  Computes the column-wise Kronecker (Khatri–Rao) product of two matrices.
+
+  For `a` with shape `(m, k)` and `b` with shape `(n, k)`, every matching pair of
+  columns is Kronecker-multiplied. The result has shape `(m*n, k)` and column `c`
+  is `a[:, c] ⊗ b[:, c]`. Columns are aligned directly; the full Kronecker product
+  is never assembled and sliced.
+
+  ```python exec="true" source="above" session="tensor" result="python"
+  a = Tensor([[1, 2], [3, 4]])
+  b = Tensor([[5, 6], [7, 8]])
+  print(nn.KhatriRao()(a, b).numpy())
+  ```
+  """
+  def __call__(self, a:Tensor, b:Tensor) -> Tensor:
+    if a.ndim != 2 or b.ndim != 2:
+      raise ValueError(f"KhatriRao expects two 2D tensors, got {a.ndim}D and {b.ndim}D")
+    if a.shape[1] != b.shape[1]:
+      raise ValueError(f"KhatriRao requires matching column counts, got {a.shape[1]} and {b.shape[1]}")
+    m, k = a.shape
+    n = b.shape[0]
+    # Axes (row of a, row of b, shared column) flatten to output rows in the same
+    # order as a[:, c] ⊗ b[:, c].
+    return (a.reshape(m, 1, k) * b.reshape(1, n, k)).reshape(m * n, k)
+
 class GroupNorm:
   """
   Applies Group Normalization over a mini-batch of inputs.

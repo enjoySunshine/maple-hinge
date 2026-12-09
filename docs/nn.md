@@ -6,6 +6,7 @@
 ::: tinygrad.nn.ConvTranspose1d
 ::: tinygrad.nn.ConvTranspose2d
 ::: tinygrad.nn.Linear
+::: tinygrad.nn.KhatriRao
 ::: tinygrad.nn.GroupNorm
 ::: tinygrad.nn.InstanceNorm
 ::: tinygrad.nn.LayerNorm

@@ -431,6 +431,28 @@ class OpMixin(ElementwiseMixin, ReduceMixin):
   def __matmul__(self, x:Self) -> Self: return self.matmul(x)
   def __rmatmul__(self, x:Self) -> Self: return self.matmul(x, True)
 
+  def kron(self, other:Self) -> Self:
+    """
+    Computes the Kronecker product of two 2D tensors.
+
+    For `self` with shape `(m, n)` and `other` with shape `(p, q)`, the result has
+    shape `(m*p, n*q)`. Each element `self[i, j]` multiplies the whole `other`
+    block placed at rows `i*p:(i+1)*p` and columns `j*q:(j+1)*q`.
+
+    ```python exec="true" source="above" session="tensor" result="python"
+    a = Tensor([[1, 2], [3, 4]])
+    b = Tensor([[5, 6], [7, 8]])
+    print(a.kron(b).numpy())
+    ```
+    """
+    if self.ndim != 2 or other.ndim != 2:
+      raise ValueError(f"kron expects two 2D tensors, got {self.ndim}D and {other.ndim}D")
+    m, n = self.shape
+    p, q = other.shape
+    # Broadcasting the two block grids gives axes (i, k, j, l), which is exactly
+    # the row-major block order after merging (i, k) and (j, l).
+    return (self.reshape(m, 1, n, 1) * other.reshape(1, p, 1, q)).reshape(m * p, n * q)
+
   @classmethod
   def einsum(cls, formula:str, *operands:Self|Sequence[Self], dtype:DTypeLike|None=None) -> Self:
     """
